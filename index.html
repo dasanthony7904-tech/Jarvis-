@@ -1,39 +1,156 @@
- <!DOCTYPE html>
-<html>
+
+<!DOCTYPE html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JARVIS AI</title>
+<title>J.A.R.V.I.S AI</title>
 <style>
-body {
-  background: #050b16;
-  color: #00eaff;
-  font-family: Arial;
-  text-align: center;
-  padding: 30px;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#061322;color:white;
+ font-family:Arial;text-align:center;padding:25px 15px;
 }
-h1 { font-size: 45px; }
-button {
-  background: #00eaff;
-  border: none;
-  padding: 15px 30px;
-  border-radius: 25px;
-  font-size: 18px;
+h1{color:#00d9ff;letter-spacing:5px;font-size:36px}
+#orb{
+ width:125px;height:125px;border-radius:50%;
+ margin:25px auto;background:#063c58;
+ border:3px solid #00d9ff;
+ box-shadow:0 0 35px #00bfff;
+ display:grid;place-items:center;font-size:45px;
 }
+#status{color:#00d9ff;margin:15px}
+#chat{max-width:600px;margin:20px auto;text-align:left}
+.msg{padding:13px;margin:10px 0;border-radius:12px;
+ overflow-wrap:anywhere;line-height:1.5}
+.user{background:#12446b}
+.jarvis{background:#12382f}
+.controls{max-width:600px;margin:auto;display:flex;gap:8px}
+input{flex:1;min-width:0;padding:13px;border-radius:10px;border:0}
+button{padding:13px;border:0;border-radius:10px;
+ background:#00cfff;font-weight:bold}
 </style>
 </head>
 <body>
+
 <h1>J.A.R.V.I.S</h1>
-<p>YOUR PERSONAL AI ASSISTANT</p>
-<button onclick="startJarvis()">START JARVIS</button>
-<p id="status">System Ready</p>
+<p>JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+
+<div id="orb">🤖</div>
+<div id="status">JARVIS SYSTEM READY</div>
+
+<div id="chat">
+ <div class="msg jarvis">Hello! Main JARVIS hoon. Boliye, main sun raha hoon.</div>
+</div>
+
+<div class="controls">
+ <input id="message" placeholder="Bolo ya type karo...">
+ <button onclick="sendMessage()">SEND</button>
+</div>
+
+<p>
+ <button onclick="startVoice()">🎤 TALK TO JARVIS</button>
+ <button onclick="stopVoice()">STOP</button>
+</p>
 
 <script>
-function startJarvis() {
-  const speech = new SpeechSynthesisUtterance("Hello boss. Jarvis is ready.");
-  speechSynthesis.speak(speech);
-  document.getElementById("status").innerText = "JARVIS ONLINE";
+const chat=document.getElementById("chat");
+const input=document.getElementById("message");
+const statusBox=document.getElementById("status");
+
+let recognition=null;
+let listening=false;
+let speaking=false;
+
+function addMessage(text,type){
+ const d=document.createElement("div");
+ d.className="msg "+type;
+ d.textContent=text;
+ chat.appendChild(d);
+ window.scrollTo(0,document.body.scrollHeight);
 }
+
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang=/[\u0900-\u097F]/.test(text)?"hi-IN":"en-IN";
+ u.onstart=()=>speaking=true;
+ u.onend=()=>speaking=false;
+ speechSynthesis.speak(u);
+}
+
+async function sendMessage(){
+ const message=input.value.trim();
+ if(!message)return;
+ input.value="";
+ addMessage(message,"user");
+ statusBox.textContent="JARVIS THINKING...";
+
+ try{
+  const response=await fetch("/api/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message})
+  });
+
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Server error");
+  if(!data.reply)throw new Error("No AI reply received");
+
+  addMessage(data.reply,"jarvis");
+  statusBox.textContent="JARVIS ONLINE";
+  speak(data.reply);
+
+ }catch(error){
+  addMessage("Connection error: "+error.message,"jarvis");
+  statusBox.textContent="CONNECTION ERROR";
+ }
+}
+
+function startVoice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+  statusBox.textContent="Voice recognition not supported. Try Chrome.";
+  return;
+ }
+ if(recognition)recognition.abort();
+
+ recognition=new SR();
+ recognition.lang="hi-IN";
+ recognition.continuous=false;
+ recognition.interimResults=false;
+
+ recognition.onstart=()=>{
+  listening=true;
+  statusBox.textContent="JARVIS LISTENING...";
+ };
+ recognition.onresult=(e)=>{
+  input.value=e.results[0][0].transcript;
+  sendMessage();
+ };
+ recognition.onerror=()=>{
+  statusBox.textContent="MIC ERROR";
+ };
+ recognition.onend=()=>{
+  listening=false;
+  if(!speaking)statusBox.textContent="JARVIS READY";
+ };
+ recognition.start();
+}
+
+function stopVoice(){
+ if(recognition)recognition.abort();
+ speechSynthesis.cancel();
+ listening=false;
+ speaking=false;
+ statusBox.textContent="JARVIS STOPPED";
+}
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
+});
 </script>
 </body>
 </html>
-HTML
+
