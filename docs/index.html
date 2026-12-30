@@ -1,37 +1,93 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JARVIS</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J.A.R.V.I.S</title>
 <style>
 body {
-  background: #050b16;
-  color: #00eaff;
-  font-family: Arial;
-  text-align: center;
-  padding-top: 80px;
+  background:#071426;color:white;font-family:Arial;
+  text-align:center;padding:35px 15px;
 }
-h1 { font-size: 45px; }
+h1 {color:#00d9ff;font-size:38px;letter-spacing:5px}
+p {color:#a9c9df}
 button {
-  background: #00eaff;
-  color: black;
-  padding: 15px 35px;
-  border: none;
-  border-radius: 10px;
-  font-size: 20px;
+  background:#00bde9;color:#001522;border:0;
+  padding:15px 22px;border-radius:12px;
+  font-size:17px;font-weight:bold;margin:9px;
 }
+#status {margin:25px;color:#00e5ff}
+#answer {font-size:20px;margin:25px auto;max-width:500px}
 </style>
 </head>
 <body>
 <h1>J.A.R.V.I.S</h1>
-<p>Your personal assistant</p>
-<button onclick="speak()">START JARVIS</button>
+<p>YOUR PERSONAL AI ASSISTANT</p>
+
+<button onclick="setLanguage('hi-IN')">हिंदी</button>
+<button onclick="setLanguage('en-US')">ENGLISH</button>
+
+<br><br>
+<button onclick="listen()">🎤 START LISTENING</button>
+<button onclick="speakWelcome()">START JARVIS</button>
+
+<div id="status">System Ready</div>
+<div id="answer">Hello Boss! Main taiyaar hoon.</div>
+
 <script>
-function speak() {
-  let msg = new SpeechSynthesisUtterance("Hello boss. Jarvis is ready.");
-  msg.lang = "en-IN";
+let language = "hi-IN";
+
+function setLanguage(lang) {
+  language = lang;
+  document.getElementById("status").innerText =
+    lang === "hi-IN" ? "Hindi Mode On" : "English Mode On";
+  speak(lang === "hi-IN" ? "हिंदी मोड चालू है" : "English mode activated");
+}
+
+function speak(text) {
+  speechSynthesis.cancel();
+  let msg = new SpeechSynthesisUtterance(text);
+  msg.lang = language;
   speechSynthesis.speak(msg);
+}
+
+function speakWelcome() {
+  let msg = language === "hi-IN"
+    ? "नमस्ते बॉस! जार्विस तैयार है।"
+    : "Hello Boss! Jarvis is ready.";
+  document.getElementById("answer").innerText = msg;
+  speak(msg);
+}
+
+function listen() {
+  const Speech = window.SpeechRecognition ||
+                 window.webkitSpeechRecognition;
+  if (!Speech) {
+    document.getElementById("status").innerText =
+      "Please use Google Chrome.";
+    return;
+  }
+  const recognition = new Speech();
+  recognition.lang = language;
+  recognition.onstart = () => {
+    document.getElementById("status").innerText = "Listening...";
+  };
+  recognition.onresult = (event) => {
+    let words = event.results[0][0].transcript;
+    document.getElementById("answer").innerText = words;
+    document.getElementById("status").innerText = "Voice detected!";
+    speak(language === "hi-IN"
+      ? "बॉस, मैंने सुना: " + words
+      : "Boss, I heard: " + words);
+  };
+  recognition.onerror = () => {
+    document.getElementById("status").innerText =
+      "Microphone error. Please try again.";
+  };
+  recognition.start();
 }
 </script>
 </body>
 </html>
+
