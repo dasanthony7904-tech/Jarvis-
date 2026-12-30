@@ -1,0 +1,39 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS AI</title>
+<style>
+body {
+  background: #050b16;
+  color: #00eaff;
+  font-family: Arial;
+  text-align: center;
+  padding: 30px;
+}
+h1 { font-size: 45px; }
+button {
+  background: #00eaff;
+  border: none;
+  padding: 15px 30px;
+  border-radius: 25px;
+  font-size: 18px;
+}
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S</h1>
+<p>YOUR PERSONAL AI ASSISTANT</p>
+<button onclick="startJarvis()">START JARVIS</button>
+<p id="status">System Ready</p>
+
+<script>
+function startJarvis() {
+  const speech = new SpeechSynthesisUtterance("Hello boss. Jarvis is ready.");
+  speechSynthesis.speak(speech);
+  document.getElementById("status").innerText = "JARVIS ONLINE";
+}
+</script>
+</body>
+</html>
+HTML
